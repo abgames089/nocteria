@@ -27,6 +27,7 @@ canvas {
   position: fixed;
   inset: 0;
   z-index: 0;
+  touch-action: none;
 }
 
 #overlay {
@@ -189,6 +190,8 @@ h1 {
   pointer-events: none;
 }
 
+/* ANALÓGICO */
+
 #joystick {
   display: none;
   position: fixed;
@@ -203,6 +206,7 @@ h1 {
   box-shadow: 0 0 22px rgba(0,125,180,.18), inset 0 0 18px rgba(0,125,180,.18);
   touch-action: none;
   user-select: none;
+  -webkit-user-select: none;
 }
 
 #joystick::before,
@@ -241,12 +245,12 @@ h1 {
   pointer-events: none;
 }
 
-/* CONTROLE ALTERNATIVO */
+/* BOTÕES DIRECIONAIS */
 
 #directionPad {
   display: none;
   position: fixed;
-  z-index: 5;
+  z-index: 7;
   left: 20px;
   bottom: 28px;
   width: 156px;
@@ -255,7 +259,9 @@ h1 {
   grid-template-rows: repeat(3, 1fr);
   gap: 5px;
   touch-action: none;
+  pointer-events: auto;
   user-select: none;
+  -webkit-user-select: none;
 }
 
 .direction-button {
@@ -263,15 +269,16 @@ h1 {
   align-items: center;
   justify-content: center;
   color: #8ce5ff;
-  background: rgba(0,35,55,.8);
+  background: rgba(0,35,55,.85);
   border: 1px solid #287c9d;
   border-radius: 8px;
   font-size: 23px;
   touch-action: none;
+  pointer-events: auto;
   user-select: none;
+  -webkit-user-select: none;
 }
 
-.direction-button:active,
 .direction-button.pressed {
   background: #08749a;
   border-color: #8ce5ff;
@@ -301,7 +308,7 @@ h1 {
 #backButton {
   display: none;
   position: fixed;
-  z-index: 6;
+  z-index: 9;
   top: 20px;
   right: 20px;
   padding: 12px 18px;
@@ -348,10 +355,6 @@ h1 {
     bottom: 22px;
     gap: 4px;
   }
-
-  .direction-button {
-    font-size: 21px;
-  }
 }
 </style>
 </head>
@@ -377,7 +380,6 @@ h1 {
 </div>
 
 <div id="hud">NOCTERIA // EXPLORAÇÃO</div>
-
 <div id="help">ANALÓGICO: ANDAR • LADO DIREITO: OLHAR</div>
 
 <div id="joystick">
@@ -401,18 +403,17 @@ let scene, camera, renderer, clock;
 
 let quality = 'low';
 let playing = false;
-
-// CONTROLES
 let controlMode = 'joystick';
 
 try {
-  const savedMode = localStorage.getItem('nocteria_control_mode');
-  if (savedMode === 'joystick' || savedMode === 'buttons') {
-    controlMode = savedMode;
+  const saved = localStorage.getItem('nocteria_control_mode');
+  if (saved === 'joystick' || saved === 'buttons') {
+    controlMode = saved;
   }
 } catch (e) {}
 
 const keys = {};
+const activeButtonPointers = new Map();
 
 let yaw = 0;
 let pitch = 0;
@@ -486,6 +487,8 @@ function init() {
     keys[e.key.toLowerCase()] = false;
   });
 
+  window.addEventListener('blur', clearMovement);
+
   setupJoystick();
   setupDirectionalButtons();
   setupLookControls();
@@ -501,35 +504,41 @@ function clearMovement() {
     keys[key] = false;
   }
 
-  stick.style.transform = 'translate(-50%, -50%)';
+  activeButtonPointers.clear();
 
   document.querySelectorAll('.direction-button').forEach(button => {
     button.classList.remove('pressed');
   });
+
+  stick.style.transform = 'translate(-50%, -50%)';
 }
 
 function updateControlUI() {
-  const showJoystick = playing && controlMode === 'joystick';
-  const showButtons = playing && controlMode === 'buttons';
+  joystick.style.display =
+    playing && controlMode === 'joystick' ? 'block' : 'none';
 
-  joystick.style.display = showJoystick ? 'block' : 'none';
-  directionPad.style.display = showButtons ? 'grid' : 'none';
+  directionPad.style.display =
+    playing && controlMode === 'buttons' ? 'grid' : 'none';
 
-  if (controlMode === 'joystick') {
-    help.textContent = 'ANALÓGICO: ANDAR • LADO DIREITO: OLHAR';
-  } else {
-    help.textContent = 'BOTÕES: ANDAR • LADO DIREITO: OLHAR';
-  }
+  help.textContent = controlMode === 'joystick'
+    ? 'ANALÓGICO: ANDAR • LADO DIREITO: OLHAR'
+    : 'BOTÕES: ANDAR • LADO DIREITO: OLHAR';
 }
+
+// ANALÓGICO
 
 function setupJoystick() {
   joystick.addEventListener('pointerdown', e => {
     if (!playing || controlMode !== 'joystick' || joystickPointer !== null) return;
 
     e.preventDefault();
+    e.stopPropagation();
 
     joystickPointer = e.pointerId;
-    joystick.setPointerCapture(e.pointerId);
+
+    try {
+      joystick.setPointerCapture(e.pointerId);
+    } catch (error) {}
 
     updateJoystick(e);
   });
@@ -590,16 +599,33 @@ function setupDirectionalButtons() {
       if (!playing || controlMode !== 'buttons') return;
 
       e.preventDefault();
+      e.stopPropagation();
 
+      activeButtonPointers.set(e.pointerId, { key, button });
       keys[key] = true;
+
       button.classList.add('pressed');
 
-      button.setPointerCapture(e.pointerId);
+      try {
+        button.setPointerCapture(e.pointerId);
+      } catch (error) {}
     });
 
     function releaseButton(e) {
-      keys[key] = false;
-      button.classList.remove('pressed');
+      const active = activeButtonPointers.get(e.pointerId);
+
+      if (!active || active.button !== button) return;
+
+      activeButtonPointers.delete(e.pointerId);
+
+      // Só libera a direção quando não há outro toque nela.
+      const stillPressed = [...activeButtonPointers.values()]
+        .some(item => item.key === key);
+
+      if (!stillPressed) {
+        keys[key] = false;
+        button.classList.remove('pressed');
+      }
     }
 
     button.addEventListener('pointerup', releaseButton);
@@ -614,17 +640,18 @@ function setupLookControls() {
   renderer.domElement.addEventListener('pointerdown', e => {
     if (!playing || e.pointerType === 'mouse') return;
 
-    // Lado esquerdo reservado para os controles.
+    // O lado esquerdo fica reservado aos controles.
     if (e.clientX < window.innerWidth * 0.48) return;
 
     if (lookPointer !== null) return;
 
     lookPointer = e.pointerId;
-
     lastLookX = e.clientX;
     lastLookY = e.clientY;
 
-    renderer.domElement.setPointerCapture(e.pointerId);
+    try {
+      renderer.domElement.setPointerCapture(e.pointerId);
+    } catch (error) {}
   });
 
   renderer.domElement.addEventListener('pointermove', e => {
@@ -651,7 +678,6 @@ function setupLookControls() {
   renderer.domElement.addEventListener('pointercancel', releaseLook);
   renderer.domElement.addEventListener('lostpointercapture', releaseLook);
 
-  // MOUSE NO PC
   renderer.domElement.addEventListener('mousemove', e => {
     if (!playing || e.buttons !== 1) return;
 
@@ -678,8 +704,8 @@ function addBox(x, y, z, sx, sy, sz, color, rotY = 0) {
 
   mesh.position.set(x, y, z);
   mesh.rotation.y = rotY;
-
   scene.add(mesh);
+
   return mesh;
 }
 
@@ -701,17 +727,14 @@ function createLights() {
     0x080d12,
     1.1
   );
-
   scene.add(ambient);
 
   const moon = new THREE.DirectionalLight(0x5aa4d0, 1.5);
   moon.position.set(-30, 50, 20);
-
   scene.add(moon);
 
   const blue = new THREE.PointLight(0x087db4, 55, 100);
   blue.position.set(10, 12, -15);
-
   scene.add(blue);
 }
 
@@ -723,7 +746,6 @@ function createGround() {
 
   ground.rotation.x = -Math.PI / 2;
   ground.position.y = 0;
-
   scene.add(ground);
 
   for (let i = -30; i <= 30; i += 5) {
@@ -768,12 +790,8 @@ function createFactory() {
 function createPipes() {
   for (let i = 0; i < 4; i++) {
     const pipe = addCylinder(
-      0,
-      10 + i * 2,
-      -15 - i * 8,
-      0.55,
-      100,
-      0x53636d
+      0, 10 + i * 2, -15 - i * 8,
+      0.55, 100, 0x53636d
     );
 
     pipe.rotation.z = Math.PI / 2;
@@ -846,26 +864,20 @@ function openPanel(type) {
 
       <h3>TIPO DE CONTROLE</h3>
 
-      <button
-        id="joystickOption"
+      <button id="joystickOption"
         class="${controlMode === 'joystick' ? 'selected' : ''}"
-        onclick="setControlMode('joystick')"
-      >
-        ${controlMode === 'joystick' ? '✓ ' : ''}
-        ANALÓGICO VIRTUAL
+        onclick="setControlMode('joystick')">
+        ${controlMode === 'joystick' ? '✓ ' : ''}ANALÓGICO VIRTUAL
       </button>
 
       <p class="option-description">
         Joystick fixo no canto inferior esquerdo.
       </p>
 
-      <button
-        id="buttonsOption"
+      <button id="buttonsOption"
         class="${controlMode === 'buttons' ? 'selected' : ''}"
-        onclick="setControlMode('buttons')"
-      >
-        ${controlMode === 'buttons' ? '✓ ' : ''}
-        BOTÕES DIRECIONAIS
+        onclick="setControlMode('buttons')">
+        ${controlMode === 'buttons' ? '✓ ' : ''}BOTÕES DIRECIONAIS
       </button>
 
       <p class="option-description">
@@ -920,17 +932,12 @@ function setControlMode(mode) {
   } catch (e) {}
 
   clearMovement();
-
   joystickPointer = null;
   lookPointer = null;
 
   updateControlUI();
-
-  // Atualiza a interface de seleção.
   openPanel('settings');
 }
-
-// JOGO
 
 function startGame() {
   playing = true;
@@ -950,7 +957,6 @@ function startGame() {
   updateControlUI();
 
   camera.position.set(0, 2, 20);
-
   yaw = 0;
   pitch = 0;
 }
@@ -962,35 +968,4 @@ function backToMenu() {
 
   hud.style.display = 'none';
   help.style.display = 'none';
-  backButton.style.display = 'none';
-
-  panel.style.display = 'none';
-
-  clearMovement();
-
-  joystickPointer = null;
-  lookPointer = null;
-
-  updateControlUI();
-
-  camera.position.set(0, 2, 20);
-
-  yaw = 0;
-  pitch = 0;
-}
-
-function resize() {
-  camera.aspect = window.innerWidth / window.innerHeight;
-  camera.updateProjectionMatrix();
-
-  renderer.setSize(window.innerWidth, window.innerHeight);
-}
-
-function animate() {
-  requestAnimationFrame(animate);
-
-  const delta = Math.min(clock.getDelta(), 0.05);
-  const time = clock.elapsedTime;
-
-  if (!playing) {
-    c
+  bac
