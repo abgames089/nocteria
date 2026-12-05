@@ -5,12 +5,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>NOCTERIA | AB GAMES</title>
-
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{background:#020609;color:white;font-family:Arial,sans-serif;overflow:hidden;touch-action:none}
 canvas{position:fixed;inset:0;z-index:0}
-
 #overlay{position:fixed;inset:0;z-index:10;display:flex;align-items:center;padding:8%;background:linear-gradient(90deg,rgba(0,5,12,.96),rgba(0,8,18,.65),rgba(0,0,0,.2))}
 .menu{width:100%;max-width:440px}
 .brand{color:#48cfff;letter-spacing:7px;font-size:13px;margin-bottom:20px}
@@ -19,7 +17,6 @@ h1{font-size:clamp(48px,10vw,85px);letter-spacing:5px;text-shadow:0 0 30px #087c
 .menu button{display:block;width:100%;padding:17px;margin:12px 0;color:white;background:rgba(5,22,34,.85);border:1px solid #287c9d;text-align:left;font-size:14px;letter-spacing:3px;cursor:pointer;touch-action:manipulation;position:relative;z-index:11}
 .menu button:active{background:#08749a}
 .footer{margin-top:40px;color:#527182;font-size:10px;letter-spacing:3px}
-
 #panel{display:none;position:fixed;inset:0;z-index:20;background:rgba(0,5,12,.94);align-items:center;justify-content:center;padding:20px}
 .panel-content{width:100%;max-width:400px;max-height:90vh;overflow-y:auto;padding:25px;background:#07131c;border:1px solid #287c9d}
 .panel-content h2{color:#55ceff;letter-spacing:3px;margin-bottom:20px}
@@ -27,48 +24,20 @@ h1{font-size:clamp(48px,10vw,85px);letter-spacing:5px;text-shadow:0 0 30px #087c
 .panel-content p{color:#b2c5cf;line-height:1.6;margin-bottom:10px}
 .panel-content button{width:100%;padding:14px;margin-top:10px;background:#075477;color:white;border:1px solid #4dbde8;cursor:pointer;touch-action:manipulation}
 .panel-content button.selected{background:#0b789e;border:2px solid #79ddff}
-
 #hud{display:none;position:fixed;z-index:3;top:20px;left:20px;color:#75d8ff;font-size:12px;letter-spacing:2px;pointer-events:none}
-
-#batteryPanel{
-display:none;position:fixed;z-index:4;top:47px;left:20px;
-width:145px;background:#020a10dd;padding:9px;
-border:1px solid #287c9d;pointer-events:none
-}
+#batteryPanel{display:none;position:fixed;z-index:4;top:47px;left:20px;width:145px;background:#020a10dd;padding:9px;border:1px solid #287c9d;pointer-events:none}
 #batteryTitle{font-size:9px;letter-spacing:2px;color:#8bdfff;margin-bottom:6px}
 #batteryBar{height:7px;background:#26333b;width:100%;overflow:hidden}
 #batteryFill{height:100%;width:100%;background:#36c9ff;transition:width .15s}
 #batteryText{font-size:10px;color:#c7e8f5;margin-top:5px}
-
 #help{display:none;position:fixed;z-index:3;bottom:15px;left:50%;transform:translateX(-50%);color:#b4d6e3;background:rgba(0,8,15,.8);padding:10px;font-size:10px;white-space:nowrap;pointer-events:none}
-
 #backButton{display:none;position:fixed;z-index:8;top:20px;right:20px;padding:12px 18px;background:#07131c;border:1px solid #48cfff;color:white}
-
-#flashlightButton{
-display:none;position:fixed;z-index:8;right:20px;top:75px;
-padding:13px 16px;background:#07131cdd;
-border:1px solid #48cfff;color:white;font-size:12px;
-letter-spacing:1px;border-radius:5px;touch-action:manipulation
-}
+#flashlightButton{display:none;position:fixed;z-index:8;right:20px;top:75px;padding:13px 16px;background:#07131cdd;border:1px solid #48cfff;color:white;font-size:12px;letter-spacing:1px;border-radius:5px;touch-action:manipulation}
 #flashlightButton.on{background:#075477;border-color:#8ce5ff}
-
-#rechargeButton{
-display:none;position:fixed;z-index:8;bottom:175px;left:50%;
-transform:translateX(-50%);padding:14px 20px;
-background:#075477;border:1px solid #70ddff;color:white;
-font-size:11px;letter-spacing:1px;border-radius:5px;
-white-space:nowrap;touch-action:manipulation
-}
-#stationHint{
-display:none;position:fixed;z-index:4;bottom:225px;left:50%;
-transform:translateX(-50%);background:#020a10dd;
-color:#8ce5ff;padding:9px;font-size:10px;letter-spacing:1px;
-white-space:nowrap;pointer-events:none
-}
-
+#rechargeButton{display:none;position:fixed;z-index:8;bottom:175px;left:50%;transform:translateX(-50%);padding:14px 20px;background:#075477;border:1px solid #70ddff;color:white;font-size:11px;letter-spacing:1px;border-radius:5px;white-space:nowrap;touch-action:manipulation}
+#stationHint{display:none;position:fixed;z-index:4;bottom:225px;left:50%;transform:translateX(-50%);background:#020a10dd;color:#8ce5ff;padding:9px;font-size:10px;letter-spacing:1px;white-space:nowrap;pointer-events:none}
 #joystick{display:none;position:fixed;z-index:6;left:20px;bottom:25px;width:135px;height:135px;border-radius:50%;border:2px solid #48cfff88;background:#00233788;touch-action:none}
 #stick{position:absolute;width:55px;height:55px;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:#075477;border:2px solid #73ddff;pointer-events:none}
-
 #directionPad{display:none;position:fixed;z-index:7;left:15px;bottom:22px;width:145px;height:145px;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:4px;touch-action:none}
 .direction-button{display:flex;justify-content:center;align-items:center;color:#8ce5ff;background:#002337e8;border:1px solid #287c9d;border-radius:8px;font-size:23px;touch-action:none;user-select:none}
 .direction-button.pressed{background:#08749a;border-color:#8ce5ff}
@@ -76,7 +45,6 @@ white-space:nowrap;pointer-events:none
 #leftButton{grid-column:1;grid-row:2}
 #rightButton{grid-column:3;grid-row:2}
 #downButton{grid-column:2;grid-row:3}
-
 @media(max-width:600px){
 #overlay{padding:9%}
 .subtitle{margin-bottom:28px}
@@ -87,7 +55,6 @@ white-space:nowrap;pointer-events:none
 }
 </style>
 </head>
-
 <body>
 
 <div id="overlay">
@@ -103,7 +70,6 @@ white-space:nowrap;pointer-events:none
 </div>
 
 <div id="panel"><div class="panel-content" id="panelContent"></div></div>
-
 <div id="hud">NOCTERIA // SETOR 01</div>
 
 <div id="batteryPanel">
@@ -113,7 +79,6 @@ white-space:nowrap;pointer-events:none
 </div>
 
 <div id="help">ANALÓGICO: ANDAR • LADO DIREITO: OLHAR</div>
-
 <div id="joystick"><div id="stick"></div></div>
 
 <div id="directionPad">
@@ -128,7 +93,6 @@ white-space:nowrap;pointer-events:none
 <div id="stationHint">ESTAÇÃO DE ENERGIA PRÓXIMA</div>
 <button id="rechargeButton">⚡ RECARREGAR LANTERNA</button>
 
-<!-- MENU -->
 <script>
 (()=>{
 const overlay=document.getElementById("overlay");
@@ -144,12 +108,10 @@ if(saved==="buttons"||saved==="joystick")controlMode=saved;
 function saveControl(){
 try{localStorage.setItem("nocteria_control_mode",controlMode)}catch(e){}
 }
-
 function closePanel(){panel.style.display="none"}
 
 function showPanel(type){
 panel.style.display="flex";
-
 if(type==="settings"){
 content.innerHTML=`
 <h2>CONFIGURAÇÕES</h2>
@@ -175,7 +137,6 @@ document.getElementById("qualityMedium").onclick=()=>window.dispatchEvent(new Cu
 document.getElementById("qualityHigh").onclick=()=>window.dispatchEvent(new CustomEvent("nocteria:quality",{detail:"high"}));
 document.getElementById("closePanel").onclick=closePanel;
 }
-
 if(type==="credits"){
 content.innerHTML=`
 <h2>CRÉDITOS</h2>
@@ -198,7 +159,6 @@ document.getElementById("backButton").onclick=()=>{
 overlay.style.display="flex";closePanel();
 window.dispatchEvent(new Event("nocteria:menu"));
 };
-
 window.addEventListener("nocteria:controls",()=>{
 window.nocteriaControlMode=controlMode;
 });
@@ -206,62 +166,45 @@ window.nocteriaControlMode=controlMode;
 })();
 </script>
 
-<!-- MOTOR 3D -->
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x010407);
-scene.fog=new THREE.FogExp2(0x03080d,0.0038);
+scene.fog=new THREE.FogExp2(0x03080d,.0038);
 
-const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,0.1,900);
+const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,900);
 camera.position.set(0,2,18);
 
-const renderer=new THREE.WebGLRenderer({
-antialias:false,
-powerPreference:"high-performance"
-});
+const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:"high-performance"});
 renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,0.8));
+renderer.setPixelRatio(Math.min(devicePixelRatio,.8));
 document.body.appendChild(renderer.domElement);
 
 const clock=new THREE.Clock();
-
-let playing=false;
-let yaw=0,pitch=0;
+let playing=false,yaw=0,pitch=0;
 let mode=window.nocteriaControlMode||"joystick";
-let quality="low";
-
-let flashlightOn=false;
-let battery=100;
-let nearStation=false;
+let flashlightOn=false,battery=100,nearStation=false;
 
 const keys={};
 const activePointers=new Map();
 let joystickPointer=null,lookPointer=null;
 let moveX=0,moveY=0,lastX=0,lastY=0;
 
-const joystick=document.getElementById("joystick");
-const stick=document.getElementById("stick");
-const directionPad=document.getElementById("directionPad");
-const hud=document.getElementById("hud");
-const help=document.getElementById("help");
-const backButton=document.getElementById("backButton");
-const flashlightButton=document.getElementById("flashlightButton");
-const batteryPanel=document.getElementById("batteryPanel");
-const batteryFill=document.getElementById("batteryFill");
-const batteryText=document.getElementById("batteryText");
-const rechargeButton=document.getElementById("rechargeButton");
-const stationHint=document.getElementById("stationHint");
+const $=id=>document.getElementById(id);
+const joystick=$("joystick"),stick=$("stick");
+const directionPad=$("directionPad"),hud=$("hud");
+const help=$("help"),backButton=$("backButton");
+const flashlightButton=$("flashlightButton");
+const batteryPanel=$("batteryPanel");
+const batteryFill=$("batteryFill"),batteryText=$("batteryText");
+const rechargeButton=$("rechargeButton"),stationHint=$("stationHint");
 
-// ILUMINAÇÃO AMBIENTE REDUZIDA
-scene.add(new THREE.HemisphereLight(0x263b4a,0x030609,0.16));
-
-const mainLight=new THREE.DirectionalLight(0x477b9b,0.12);
+scene.add(new THREE.HemisphereLight(0x263b4a,0x030609,.12));
+const mainLight=new THREE.DirectionalLight(0x477b9b,.08);
 mainLight.position.set(-30,50,20);
 scene.add(mainLight);
 
-// MATERIAIS
 const materials={
 floor:new THREE.MeshStandardMaterial({color:0x111b22,roughness:.9,metalness:.35}),
 wall:new THREE.MeshStandardMaterial({color:0x17232c,roughness:.85,metalness:.4}),
@@ -293,25 +236,22 @@ parent.add(mesh);
 return mesh;
 }
 
-// LANTERNA VISÍVEL NA MÃO
+/* LANTERNA VISÍVEL NA MÃO */
 const flashlightModel=new THREE.Group();
 camera.add(flashlightModel);
 
+const bodyMat=new THREE.MeshStandardMaterial({color:0x202a31,metalness:.8,roughness:.35});
+const headMat=new THREE.MeshStandardMaterial({color:0x52616a,metalness:.8,roughness:.3});
+
 const flashlightBody=new THREE.Mesh(
-new THREE.CylinderGeometry(.045,.055,.48,10),
-new THREE.MeshStandardMaterial({
-color:0x202a31,metalness:.8,roughness:.35
-})
+new THREE.CylinderGeometry(.045,.055,.48,10),bodyMat
 );
 flashlightBody.rotation.x=-Math.PI/2;
 flashlightBody.position.set(.38,-.34,-.62);
 flashlightModel.add(flashlightBody);
 
 const flashlightHead=new THREE.Mesh(
-new THREE.CylinderGeometry(.085,.065,.13,12),
-new THREE.MeshStandardMaterial({
-color:0x52616a,metalness:.8,roughness:.3
-})
+new THREE.CylinderGeometry(.085,.065,.13,12),headMat
 );
 flashlightHead.rotation.x=-Math.PI/2;
 flashlightHead.position.set(.38,-.34,-.88);
@@ -319,30 +259,44 @@ flashlightModel.add(flashlightHead);
 
 const flashlightGlass=new THREE.Mesh(
 new THREE.CircleGeometry(.065,16),
-new THREE.MeshBasicMaterial({color:0x8ce5ff})
+new THREE.MeshBasicMaterial({color:0x8ce5ff,side:THREE.DoubleSide})
 );
 flashlightGlass.position.set(.38,-.34,-.955);
-flashlightGlasslightFix = flashlightGlass;
 flashlightModel.add(flashlightGlass);
 
-// FEIXE DIRECIONADO PARA FRENTE
+/* LUZ DA LANTERNA — INTENSIDADE REDUZIDA */
 const flashlight=new THREE.SpotLight(
-0xc8eaff,0,19,0.25,0.55,2
+0xffffff,300,38,.48,.48,1
 );
-flashlight.position.set(.25,-.18,-.42);
-camera.add(flashlight);
+scene.add(flashlight);
 
 const flashlightTarget=new THREE.Object3D();
-flashlightTarget.position.set(.12,-.16,-14);
-camera.add(flashlightTarget);
+scene.add(flashlightTarget);
 flashlight.target=flashlightTarget;
 
+const flashlightPoint=new THREE.PointLight(
+0xffffff,20,10,1.5
+);
+scene.add(flashlightPoint);
+
+const flashlightFront=new THREE.PointLight(
+0xc8eaff,8,4,1.5
+);
+scene.add(flashlightFront);
+
+flashlight.intensity=0;
+flashlightPoint.intensity=0;
+flashlightFront.intensity=0;
 flashlightModel.visible=false;
 
-// ENTRADA DO COMPLEXO
+const lightPosition=new THREE.Vector3();
+const targetPosition=new THREE.Vector3();
+const pointPosition=new THREE.Vector3();
+const frontPosition=new THREE.Vector3();
+
+/* ENTRADA */
 const entrance=new THREE.Group();
 scene.add(entrance);
-
 block(entrance,0,-.5,-20,100,1,100,materials.floor);
 block(entrance,-49,9,-20,2,18,100,materials.wall);
 block(entrance,49,9,-20,2,18,100,materials.wall);
@@ -352,67 +306,48 @@ for(let x=-45;x<=45;x+=15){
 block(entrance,x,9,-20,2,18,2,materials.metal);
 block(entrance,x,18,-20,15,1,2,materials.metal);
 }
-
 block(entrance,0,5,-68,18,10,1,materials.dark);
 block(entrance,0,11,-68,22,1,2,materials.metal);
 
-// GERADORES
+/* GERADORES */
 function generator(parent,x,z,scale=1){
 const g=new THREE.Group();
 g.position.set(x,0,z);
 g.scale.setScalar(scale);
 parent.add(g);
-
 block(g,0,2,0,10,4,7,materials.dark);
 block(g,0,4.2,0,9,.5,6,materials.metal);
 block(g,0,2.7,3.6,8,1,.4,materials.yellow);
-
-for(let i=-3;i<=3;i+=2){
-pipe(g,i,2.5,-1,.7,4,materials.metal,"z");
-}
-for(let i=-1;i<=1;i++){
-block(g,i*2,5,0,.4,1,5,materials.glow);
-}
+for(let i=-3;i<=3;i+=2)pipe(g,i,2.5,-1,.7,4,materials.metal,"z");
+for(let i=-1;i<=1;i++)block(g,i*2,5,0,.4,1,5,materials.glow);
 block(g,0,6,0,1,1,1,materials.metal);
 }
-
 generator(entrance,-25,-25,1.2);
 generator(entrance,25,-48,1.5);
 generator(entrance,-25,-65,1);
 
-// ESTAÇÕES DE RECARGA
+/* ESTAÇÕES DE RECARGA */
 const stations=[];
-
 function createStation(parent,x,z){
 const station=new THREE.Group();
 station.position.set(x,0,z);
 parent.add(station);
-
 block(station,0,1.5,0,2,3,1.5,materials.dark);
 block(station,0,3.1,0,2.2,.25,1.7,materials.metal);
 block(station,0,2.3,.79,1,.8,.08,materials.glow);
 block(station,0,3.5,0,.5,.5,.5,materials.blue);
-
 const light=new THREE.PointLight(0x087db4,1.2,5);
 light.position.set(0,3.5,1);
 station.add(light);
-
 stations.push(station);
-return station;
 }
-
-// ESTAÇÃO INICIAL
 createStation(entrance,-35,-5);
 
-// SETORES MODULARES
-const SEGMENT_LENGTH=90;
-const SEGMENT_COUNT=8;
-const segments=[];
-
+/* SETORES MODULARES */
+const SEGMENT_LENGTH=90,SEGMENT_COUNT=8,segments=[];
 function createSegment(index){
 const group=new THREE.Group();
 scene.add(group);
-
 block(group,0,-.55,0,100,1,SEGMENT_LENGTH,materials.floor);
 block(group,-49,9,0,2,18,SEGMENT_LENGTH,materials.wall);
 block(group,49,9,0,2,18,SEGMENT_LENGTH,materials.wall);
@@ -425,16 +360,11 @@ block(group,x,18,z,7,1,3,materials.metal);
 }
 block(group,0,18,z,90,1,2,materials.metal);
 }
-
-for(let x=-35;x<=35;x+=17.5){
-block(group,x,17,0,1,1,SEGMENT_LENGTH,materials.metal);
-}
-
+for(let x=-35;x<=35;x+=17.5)block(group,x,17,0,1,1,SEGMENT_LENGTH,materials.metal);
 for(let i=0;i<5;i++){
 const x=-24+i*12;
 pipe(group,x,15,0,.65,SEGMENT_LENGTH,materials.metal,"z");
 }
-
 pipe(group,-42,12,0,.8,SEGMENT_LENGTH,materials.metal,"z");
 pipe(group,42,13,0,.65,SEGMENT_LENGTH,materials.metal,"z");
 
@@ -442,41 +372,26 @@ for(const side of [-1,1]){
 block(group,side*34,6,0,12,.7,SEGMENT_LENGTH,materials.metal);
 block(group,side*34,8,0,.35,2,SEGMENT_LENGTH,materials.metal);
 block(group,side*40,8,0,.35,2,SEGMENT_LENGTH,materials.metal);
-
-for(let z=-35;z<=35;z+=15){
-block(group,side*34,3,z,.8,6,.8,materials.metal);
+for(let z=-35;z<=35;z+=15)block(group,side*34,3,z,.8,6,.8,materials.metal);
 }
-}
-
 generator(group,-23,-28,index%2===0?1.15:.9);
 generator(group,24,24,index%3===0?1.35:1);
 generator(group,-24,32,.85);
 
 for(const x of [-12,12]){
-const tank=new THREE.Mesh(
-new THREE.CylinderGeometry(3.5,3.5,9,12),
-materials.metal
-);
+const tank=new THREE.Mesh(new THREE.CylinderGeometry(3.5,3.5,9,12),materials.metal);
 tank.position.set(x,4,-5);
 group.add(tank);
 block(group,x,8.7,-5,7,.5,7,materials.dark);
 }
-
 for(let i=0;i<4;i++){
 const x=-30+i*20;
 pipe(group,x,10,-15,.25,30,materials.yellow,"z");
 }
-
-for(const z of [-32,0,32]){
-block(group,0,16,z,3,.25,1,materials.glow);
-}
-
+for(const z of [-32,0,32])block(group,0,16,z,3,.25,1,materials.glow);
 block(group,0,13,-43,12,2,.4,materials.dark);
 block(group,0,13,-42.7,8,.4,.15,materials.glow);
-
-// UMA ESTAÇÃO EM CADA SETOR
 createStation(group,-35,0);
-
 return group;
 }
 
@@ -486,23 +401,21 @@ segment.position.z=-i*SEGMENT_LENGTH;
 segments.push(segment);
 }
 
-// LUZES AZUIS DISTANTES E FRACAS
-const blueLight=new THREE.PointLight(0x087db4,2,30);
+/* LUZES DISTANTES */
+const blueLight=new THREE.PointLight(0x087db4,1.5,25);
 blueLight.position.set(0,12,-35);
 scene.add(blueLight);
 
-const sideLight1=new THREE.PointLight(0x075477,1.5,25);
+const sideLight1=new THREE.PointLight(0x075477,1,20);
 sideLight1.position.set(-35,10,-75);
 scene.add(sideLight1);
 
-const sideLight2=new THREE.PointLight(0x075477,1.5,25);
+const sideLight2=new THREE.PointLight(0x075477,1,20);
 sideLight2.position.set(35,10,-160);
 scene.add(sideLight2);
 
-// RECICLAGEM DOS SETORES
 function updateWorld(){
 let farthest=Math.min(...segments.map(s=>s.position.z));
-
 for(const segment of segments){
 if(segment.position.z>camera.position.z+90){
 farthest-=SEGMENT_LENGTH;
@@ -511,85 +424,61 @@ segment.position.z=farthest;
 }
 }
 
-// BATERIA E LANTERNA
+/* BATERIA */
 function updateBatteryUI(){
 battery=Math.max(0,Math.min(100,battery));
 batteryFill.style.width=battery+"%";
 batteryText.textContent=Math.ceil(battery)+"%";
-
-if(battery<=20){
-batteryFill.style.background="#e5a23b";
-}else{
-batteryFill.style.background="#36c9ff";
-}
+batteryFill.style.background=battery<=20?"#e5a23b":"#36c9ff";
 }
 
 function setFlashlight(value){
-if(value && battery<=0){
+if(value&&battery<=0){
 flashlightOn=false;
 return;
 }
-
 flashlightOn=value;
-flashlight.intensity=flashlightOn?75:0;
+flashlight.intensity=flashlightOn?300:0;
+flashlightPoint.intensity=flashlightOn?20:0;
+flashlightFront.intensity=flashlightOn?8:0;
 flashlightModel.visible=playing;
-
-flashlightButton.textContent=flashlightOn
-?"🔦 LANTERNA: ON"
-:"🔦 LANTERNA: OFF";
-
+flashlightButton.textContent=flashlightOn?"🔦 LANTERNA: ON":"🔦 LANTERNA: OFF";
 flashlightButton.classList.toggle("on",flashlightOn);
 }
 
 flashlightButton.addEventListener("click",()=>{
-if(!playing)return;
-setFlashlight(!flashlightOn);
+if(playing)setFlashlight(!flashlightOn);
 });
 
 function rechargeBattery(){
 if(!nearStation||battery>=100)return;
-
 battery=100;
 updateBatteryUI();
 }
-
 rechargeButton.addEventListener("click",rechargeBattery);
 
-// PROCURA ESTAÇÕES PRÓXIMAS
 const stationPosition=new THREE.Vector3();
-
 function checkStations(){
 nearStation=false;
-
 for(const station of stations){
 station.getWorldPosition(stationPosition);
-
 const dx=camera.position.x-stationPosition.x;
 const dz=camera.position.z-stationPosition.z;
-const distance=Math.sqrt(dx*dx+dz*dz);
-
-if(distance<5){
+if(Math.hypot(dx,dz)<5){
 nearStation=true;
 break;
 }
 }
-
 stationHint.style.display=nearStation?"block":"none";
-rechargeButton.style.display=
-playing&&nearStation&&battery<100?"block":"none";
+rechargeButton.style.display=playing&&nearStation&&battery<100?"block":"none";
 }
 
-// CONTROLES
+/* CONTROLES E INTERFACE */
 function updateUI(){
 mode=window.nocteriaControlMode||mode;
-
 joystick.style.display=playing&&mode==="joystick"?"block":"none";
 directionPad.style.display=playing&&mode==="buttons"?"grid":"none";
-
-help.textContent=mode==="joystick"
-?"ANALÓGICO: ANDAR • LADO DIREITO: OLHAR"
-:"BOTÕES: ANDAR • LADO DIREITO: OLHAR";
-
+help.textContent=mode==="joystick"?"ANALÓGICO: ANDAR • LADO DIREITO: OLHAR":"BOTÕES: ANDAR • LADO DIREITO: OLHAR";
 flashlightButton.style.display=playing?"block":"none";
 batteryPanel.style.display=playing?"block":"none";
 flashlightModel.visible=playing;
@@ -599,13 +488,12 @@ function clearControls(){
 moveX=0;moveY=0;
 joystickPointer=null;lookPointer=null;
 activePointers.clear();
-
 for(const k in keys)keys[k]=false;
-
 document.querySelectorAll(".direction-button").forEach(b=>b.classList.remove("pressed"));
 stick.style.transform="translate(-50%,-50%)";
 }
 
+/* ANALÓGICO */
 joystick.addEventListener("pointerdown",e=>{
 if(!playing||mode!=="joystick"||joystickPointer!==null)return;
 e.preventDefault();
@@ -613,10 +501,13 @@ joystickPointer=e.pointerId;
 joystick.setPointerCapture(e.pointerId);
 moveJoystick(e);
 });
-
 joystick.addEventListener("pointermove",e=>{
 if(e.pointerId===joystickPointer)moveJoystick(e);
 });
-
 function releaseJoystick(e){
-if(e.po
+if(e.pointerId!==joystickPointer)return;
+joystickPointer=null;moveX=0;moveY=0;
+stick.style.transform="translate(-50%,-50%)";
+}
+joystick.addEventListener("pointerup",releaseJoystick);
+joystick.addEventListener("pointercancel",relea
