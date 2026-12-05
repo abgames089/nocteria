@@ -94,19 +94,22 @@ h1 {
 
 #panel {
   position: fixed;
-  z-index: 4;
+  z-index: 8;
   inset: 0;
   display: none;
   align-items: center;
   justify-content: center;
   padding: 20px;
   background: rgba(0,5,12,.88);
+  overflow-y: auto;
 }
 
 .panel-content {
   width: 100%;
   max-width: 400px;
-  padding: 30px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 25px;
   background: #07131c;
   border: 1px solid #287c9d;
   box-shadow: 0 0 35px #00364e;
@@ -118,19 +121,40 @@ h1 {
   margin-bottom: 25px;
 }
 
+.panel-content h3 {
+  color: #55ceff;
+  font-size: 12px;
+  letter-spacing: 2px;
+  margin: 22px 0 10px;
+}
+
 .panel-content p {
   color: #b2c5cf;
   line-height: 1.7;
-  margin-bottom: 18px;
+  margin-bottom: 12px;
 }
 
 .panel-content button {
   width: 100%;
   padding: 13px;
-  margin-top: 12px;
+  margin-top: 10px;
   color: white;
   background: #075477;
   border: 1px solid #4dbde8;
+  cursor: pointer;
+  letter-spacing: 1px;
+}
+
+.panel-content button.selected {
+  background: #0a789f;
+  border: 2px solid #79ddff;
+  box-shadow: 0 0 14px rgba(72,207,255,.3);
+}
+
+.option-description {
+  font-size: 11px;
+  color: #7796a5 !important;
+  margin-top: 5px;
 }
 
 #hud {
@@ -217,6 +241,63 @@ h1 {
   pointer-events: none;
 }
 
+/* CONTROLE ALTERNATIVO */
+
+#directionPad {
+  display: none;
+  position: fixed;
+  z-index: 5;
+  left: 20px;
+  bottom: 28px;
+  width: 156px;
+  height: 156px;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 5px;
+  touch-action: none;
+  user-select: none;
+}
+
+.direction-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #8ce5ff;
+  background: rgba(0,35,55,.8);
+  border: 1px solid #287c9d;
+  border-radius: 8px;
+  font-size: 23px;
+  touch-action: none;
+  user-select: none;
+}
+
+.direction-button:active,
+.direction-button.pressed {
+  background: #08749a;
+  border-color: #8ce5ff;
+  box-shadow: 0 0 14px rgba(72,207,255,.4);
+}
+
+#upButton {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+#leftButton {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+#rightButton {
+  grid-column: 3;
+  grid-row: 2;
+}
+
+#downButton {
+  grid-column: 2;
+  grid-row: 3;
+}
+
 #backButton {
   display: none;
   position: fixed;
@@ -259,6 +340,18 @@ h1 {
     width: 54px;
     height: 54px;
   }
+
+  #directionPad {
+    width: 145px;
+    height: 145px;
+    left: 15px;
+    bottom: 22px;
+    gap: 4px;
+  }
+
+  .direction-button {
+    font-size: 21px;
+  }
 }
 </style>
 </head>
@@ -284,10 +377,18 @@ h1 {
 </div>
 
 <div id="hud">NOCTERIA // EXPLORAÇÃO</div>
+
 <div id="help">ANALÓGICO: ANDAR • LADO DIREITO: OLHAR</div>
 
 <div id="joystick">
   <div id="stick"></div>
+</div>
+
+<div id="directionPad">
+  <div class="direction-button" id="upButton" data-key="w">▲</div>
+  <div class="direction-button" id="leftButton" data-key="a">◀</div>
+  <div class="direction-button" id="rightButton" data-key="d">▶</div>
+  <div class="direction-button" id="downButton" data-key="s">▼</div>
 </div>
 
 <button id="backButton" onclick="backToMenu()">MENU</button>
@@ -297,10 +398,22 @@ import * as THREE from
 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
 let scene, camera, renderer, clock;
+
 let quality = 'low';
 let playing = false;
 
+// CONTROLES
+let controlMode = 'joystick';
+
+try {
+  const savedMode = localStorage.getItem('nocteria_control_mode');
+  if (savedMode === 'joystick' || savedMode === 'buttons') {
+    controlMode = savedMode;
+  }
+} catch (e) {}
+
 const keys = {};
+
 let yaw = 0;
 let pitch = 0;
 
@@ -314,7 +427,6 @@ let lastLookX = 0;
 let lastLookY = 0;
 
 const LOOK_SENSITIVITY = 0.007;
-const JOYSTICK_RADIUS = 43;
 
 const overlay = document.getElementById('overlay');
 const panel = document.getElementById('panel');
@@ -323,6 +435,7 @@ const hud = document.getElementById('hud');
 const help = document.getElementById('help');
 const joystick = document.getElementById('joystick');
 const stick = document.getElementById('stick');
+const directionPad = document.getElementById('directionPad');
 const backButton = document.getElementById('backButton');
 
 init();
@@ -374,17 +487,50 @@ function init() {
   });
 
   setupJoystick();
+  setupDirectionalButtons();
   setupLookControls();
+
+  updateControlUI();
+}
+
+function clearMovement() {
+  moveX = 0;
+  moveY = 0;
+
+  for (const key in keys) {
+    keys[key] = false;
+  }
+
+  stick.style.transform = 'translate(-50%, -50%)';
+
+  document.querySelectorAll('.direction-button').forEach(button => {
+    button.classList.remove('pressed');
+  });
+}
+
+function updateControlUI() {
+  const showJoystick = playing && controlMode === 'joystick';
+  const showButtons = playing && controlMode === 'buttons';
+
+  joystick.style.display = showJoystick ? 'block' : 'none';
+  directionPad.style.display = showButtons ? 'grid' : 'none';
+
+  if (controlMode === 'joystick') {
+    help.textContent = 'ANALÓGICO: ANDAR • LADO DIREITO: OLHAR';
+  } else {
+    help.textContent = 'BOTÕES: ANDAR • LADO DIREITO: OLHAR';
+  }
 }
 
 function setupJoystick() {
   joystick.addEventListener('pointerdown', e => {
-    if (!playing || joystickPointer !== null) return;
+    if (!playing || controlMode !== 'joystick' || joystickPointer !== null) return;
 
     e.preventDefault();
-    joystickPointer = e.pointerId;
 
+    joystickPointer = e.pointerId;
     joystick.setPointerCapture(e.pointerId);
+
     updateJoystick(e);
   });
 
@@ -399,6 +545,7 @@ function setupJoystick() {
     joystickPointer = null;
     moveX = 0;
     moveY = 0;
+
     stick.style.transform = 'translate(-50%, -50%)';
   }
 
@@ -417,10 +564,7 @@ function updateJoystick(e) {
   let dy = e.clientY - centerY;
 
   const distance = Math.hypot(dx, dy);
-  const maxDistance = Math.min(
-    rect.width,
-    rect.height
-  ) / 2 - 29;
+  const maxDistance = Math.min(rect.width, rect.height) / 2 - 29;
 
   if (distance > maxDistance) {
     dx = dx / distance * maxDistance;
@@ -434,16 +578,49 @@ function updateJoystick(e) {
     `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
 }
 
+// BOTÕES DIRECIONAIS
+
+function setupDirectionalButtons() {
+  const buttons = document.querySelectorAll('.direction-button');
+
+  buttons.forEach(button => {
+    const key = button.dataset.key;
+
+    button.addEventListener('pointerdown', e => {
+      if (!playing || controlMode !== 'buttons') return;
+
+      e.preventDefault();
+
+      keys[key] = true;
+      button.classList.add('pressed');
+
+      button.setPointerCapture(e.pointerId);
+    });
+
+    function releaseButton(e) {
+      keys[key] = false;
+      button.classList.remove('pressed');
+    }
+
+    button.addEventListener('pointerup', releaseButton);
+    button.addEventListener('pointercancel', releaseButton);
+    button.addEventListener('lostpointercapture', releaseButton);
+  });
+}
+
+// CÂMERA
+
 function setupLookControls() {
   renderer.domElement.addEventListener('pointerdown', e => {
     if (!playing || e.pointerType === 'mouse') return;
 
-    // O lado esquerdo fica reservado ao analógico.
-    if (e.clientX < window.innerWidth * 0.38) return;
+    // Lado esquerdo reservado para os controles.
+    if (e.clientX < window.innerWidth * 0.48) return;
 
     if (lookPointer !== null) return;
 
     lookPointer = e.pointerId;
+
     lastLookX = e.clientX;
     lastLookY = e.clientY;
 
@@ -474,9 +651,9 @@ function setupLookControls() {
   renderer.domElement.addEventListener('pointercancel', releaseLook);
   renderer.domElement.addEventListener('lostpointercapture', releaseLook);
 
-  // Controle pelo mouse no PC
+  // MOUSE NO PC
   renderer.domElement.addEventListener('mousemove', e => {
-    if (!playing || e.pointerType !== 'mouse' || e.buttons !== 1) return;
+    if (!playing || e.buttons !== 1) return;
 
     yaw -= e.movementX * 0.003;
     pitch -= e.movementY * 0.003;
@@ -501,6 +678,7 @@ function addBox(x, y, z, sx, sy, sz, color, rotY = 0) {
 
   mesh.position.set(x, y, z);
   mesh.rotation.y = rotY;
+
   scene.add(mesh);
   return mesh;
 }
@@ -513,6 +691,7 @@ function addCylinder(x, y, z, radius, height, color) {
 
   mesh.position.set(x, y, z);
   scene.add(mesh);
+
   return mesh;
 }
 
@@ -522,14 +701,17 @@ function createLights() {
     0x080d12,
     1.1
   );
+
   scene.add(ambient);
 
   const moon = new THREE.DirectionalLight(0x5aa4d0, 1.5);
   moon.position.set(-30, 50, 20);
+
   scene.add(moon);
 
   const blue = new THREE.PointLight(0x087db4, 55, 100);
   blue.position.set(10, 12, -15);
+
   scene.add(blue);
 }
 
@@ -541,6 +723,7 @@ function createGround() {
 
   ground.rotation.x = -Math.PI / 2;
   ground.position.y = 0;
+
   scene.add(ground);
 
   for (let i = -30; i <= 30; i += 5) {
@@ -622,7 +805,11 @@ function createLightsInDistance() {
   const colors = [0x087db4, 0x0b527b, 0x17658a];
 
   for (let i = 0; i < 12; i++) {
-    const light = new THREE.PointLight(colors[i % colors.length], 18, 35);
+    const light = new THREE.PointLight(
+      colors[i % colors.length],
+      18,
+      35
+    );
 
     light.position.set(
       (Math.random() - 0.5) * 120,
@@ -634,16 +821,57 @@ function createLightsInDistance() {
   }
 }
 
+// CONFIGURAÇÕES
+
 function openPanel(type) {
   panel.style.display = 'flex';
 
   if (type === 'settings') {
     panelContent.innerHTML = `
       <h2>CONFIGURAÇÕES</h2>
-      <p>Qualidade gráfica:</p>
-      <button onclick="setQuality('low')">BAIXA — CELULAR</button>
-      <button onclick="setQuality('medium')">MÉDIA — RECOMENDADA</button>
-      <button onclick="setQuality('high')">ALTA — PC</button>
+
+      <h3>QUALIDADE GRÁFICA</h3>
+
+      <button onclick="setQuality('low')">
+        BAIXA — CELULAR
+      </button>
+
+      <button onclick="setQuality('medium')">
+        MÉDIA — RECOMENDADA
+      </button>
+
+      <button onclick="setQuality('high')">
+        ALTA — PC
+      </button>
+
+      <h3>TIPO DE CONTROLE</h3>
+
+      <button
+        id="joystickOption"
+        class="${controlMode === 'joystick' ? 'selected' : ''}"
+        onclick="setControlMode('joystick')"
+      >
+        ${controlMode === 'joystick' ? '✓ ' : ''}
+        ANALÓGICO VIRTUAL
+      </button>
+
+      <p class="option-description">
+        Joystick fixo no canto inferior esquerdo.
+      </p>
+
+      <button
+        id="buttonsOption"
+        class="${controlMode === 'buttons' ? 'selected' : ''}"
+        onclick="setControlMode('buttons')"
+      >
+        ${controlMode === 'buttons' ? '✓ ' : ''}
+        BOTÕES DIRECIONAIS
+      </button>
+
+      <p class="option-description">
+        Quatro botões para controlar a movimentação.
+      </p>
+
       <button onclick="closePanel()">VOLTAR</button>
     `;
   }
@@ -678,26 +906,51 @@ function setQuality(level) {
   );
 
   renderer.setSize(window.innerWidth, window.innerHeight);
-  closePanel();
+
+  openPanel('settings');
 }
+
+function setControlMode(mode) {
+  if (mode !== 'joystick' && mode !== 'buttons') return;
+
+  controlMode = mode;
+
+  try {
+    localStorage.setItem('nocteria_control_mode', mode);
+  } catch (e) {}
+
+  clearMovement();
+
+  joystickPointer = null;
+  lookPointer = null;
+
+  updateControlUI();
+
+  // Atualiza a interface de seleção.
+  openPanel('settings');
+}
+
+// JOGO
 
 function startGame() {
   playing = true;
 
   overlay.style.display = 'none';
+  panel.style.display = 'none';
+
   hud.style.display = 'block';
   help.style.display = 'block';
-  joystick.style.display = 'block';
   backButton.style.display = 'block';
 
-  moveX = 0;
-  moveY = 0;
+  clearMovement();
+
   joystickPointer = null;
   lookPointer = null;
 
-  stick.style.transform = 'translate(-50%, -50%)';
+  updateControlUI();
 
   camera.position.set(0, 2, 20);
+
   yaw = 0;
   pitch = 0;
 }
@@ -706,21 +959,22 @@ function backToMenu() {
   playing = false;
 
   overlay.style.display = 'flex';
+
   hud.style.display = 'none';
   help.style.display = 'none';
-  joystick.style.display = 'none';
   backButton.style.display = 'none';
 
-  moveX = 0;
-  moveY = 0;
+  panel.style.display = 'none';
+
+  clearMovement();
+
   joystickPointer = null;
   lookPointer = null;
 
-  for (const key in keys) keys[key] = false;
-
-  stick.style.transform = 'translate(-50%, -50%)';
+  updateControlUI();
 
   camera.position.set(0, 2, 20);
+
   yaw = 0;
   pitch = 0;
 }
@@ -728,6 +982,7 @@ function backToMenu() {
 function resize() {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
+
   renderer.setSize(window.innerWidth, window.innerHeight);
 }
 
@@ -738,58 +993,4 @@ function animate() {
   const time = clock.elapsedTime;
 
   if (!playing) {
-    camera.position.x = Math.sin(time * 0.12) * 3;
-    camera.position.y = 2.5 + Math.sin(time * 0.3) * 0.3;
-    camera.lookAt(0, 8, -30);
-  } else {
-    camera.rotation.order = 'YXZ';
-    camera.rotation.y = yaw;
-    camera.rotation.x = pitch;
-
-    const speed = 9 * delta;
-
-    const forward = new THREE.Vector3(
-      -Math.sin(yaw), 0, -Math.cos(yaw)
-    );
-
-    const right = new THREE.Vector3(
-      Math.cos(yaw), 0, -Math.sin(yaw)
-    );
-
-    const keyboardX = (keys.d ? 1 : 0) - (keys.a ? 1 : 0);
-    const keyboardY = (keys.s ? 1 : 0) - (keys.w ? 1 : 0);
-
-    const horizontal = THREE.MathUtils.clamp(
-      moveX + keyboardX, -1, 1
-    );
-
-    const vertical = THREE.MathUtils.clamp(
-      moveY + keyboardY, -1, 1
-    );
-
-    const inputLength = Math.hypot(horizontal, vertical);
-    const factor = inputLength > 1 ? 1 / inputLength : 1;
-
-    camera.position.addScaledVector(
-      right, horizontal * factor * speed
-    );
-
-    camera.position.addScaledVector(
-      forward, -vertical * factor * speed
-    );
-
-    camera.position.y = 2;
-  }
-
-  renderer.render(scene, camera);
-}
-
-window.startGame = startGame;
-window.backToMenu = backToMenu;
-window.openPanel = openPanel;
-window.closePanel = closePanel;
-window.setQuality = setQuality;
-</script>
-
-</body>
-</html>
+    c
