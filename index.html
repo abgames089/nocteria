@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -14,29 +15,27 @@
 }
 
 body {
-  overflow: hidden;
-  background: #020508;
+  background: #020609;
   color: white;
   font-family: Arial, sans-serif;
+  overflow: hidden;
   touch-action: none;
 }
 
 canvas {
-  display: block;
   position: fixed;
   inset: 0;
   z-index: 0;
-  touch-action: none;
 }
 
 #overlay {
   position: fixed;
   inset: 0;
-  z-index: 2;
-  background: linear-gradient(90deg, rgba(0,5,12,.93), rgba(0,8,18,.55), rgba(0,0,0,.12));
+  z-index: 10;
   display: flex;
   align-items: center;
   padding: 8%;
+  background: linear-gradient(90deg,rgba(0,5,12,.96),rgba(0,8,18,.65),rgba(0,0,0,.2));
 }
 
 .menu {
@@ -46,7 +45,7 @@ canvas {
 
 .brand {
   color: #48cfff;
-  letter-spacing: 8px;
+  letter-spacing: 7px;
   font-size: 13px;
   margin-bottom: 20px;
 }
@@ -54,16 +53,14 @@ canvas {
 h1 {
   font-size: clamp(48px, 10vw, 85px);
   letter-spacing: 5px;
-  line-height: 1;
   text-shadow: 0 0 30px #087ca9;
 }
 
 .subtitle {
   color: #8cabb9;
-  letter-spacing: 4px;
-  font-size: 12px;
-  margin-top: 14px;
-  margin-bottom: 45px;
+  letter-spacing: 3px;
+  font-size: 11px;
+  margin: 15px 0 40px;
 }
 
 .menu button {
@@ -72,36 +69,37 @@ h1 {
   padding: 17px;
   margin: 12px 0;
   color: white;
-  background: rgba(5,22,34,.65);
+  background: rgba(5,22,34,.85);
   border: 1px solid #287c9d;
   text-align: left;
-  letter-spacing: 3px;
   font-size: 14px;
+  letter-spacing: 3px;
   cursor: pointer;
+  touch-action: manipulation;
+  position: relative;
+  z-index: 11;
 }
 
-.menu button:hover {
-  background: #075477;
-  border-color: #65d8ff;
+.menu button:active {
+  background: #08749a;
 }
 
 .footer {
-  margin-top: 45px;
+  margin-top: 40px;
   color: #527182;
   font-size: 10px;
   letter-spacing: 3px;
 }
 
 #panel {
-  position: fixed;
-  z-index: 8;
-  inset: 0;
   display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: rgba(0,5,12,.94);
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: rgba(0,5,12,.88);
-  overflow-y: auto;
 }
 
 .panel-content {
@@ -112,49 +110,40 @@ h1 {
   padding: 25px;
   background: #07131c;
   border: 1px solid #287c9d;
-  box-shadow: 0 0 35px #00364e;
 }
 
 .panel-content h2 {
   color: #55ceff;
   letter-spacing: 3px;
-  margin-bottom: 25px;
+  margin-bottom: 20px;
 }
 
 .panel-content h3 {
   color: #55ceff;
   font-size: 12px;
-  letter-spacing: 2px;
   margin: 22px 0 10px;
 }
 
 .panel-content p {
   color: #b2c5cf;
-  line-height: 1.7;
-  margin-bottom: 12px;
+  line-height: 1.6;
+  margin-bottom: 10px;
 }
 
 .panel-content button {
   width: 100%;
-  padding: 13px;
+  padding: 14px;
   margin-top: 10px;
-  color: white;
   background: #075477;
+  color: white;
   border: 1px solid #4dbde8;
   cursor: pointer;
-  letter-spacing: 1px;
+  touch-action: manipulation;
 }
 
 .panel-content button.selected {
-  background: #0a789f;
+  background: #0b789e;
   border: 2px solid #79ddff;
-  box-shadow: 0 0 14px rgba(72,207,255,.3);
-}
-
-.option-description {
-  font-size: 11px;
-  color: #7796a5 !important;
-  margin-top: 5px;
 }
 
 #hud {
@@ -166,7 +155,6 @@ h1 {
   color: #75d8ff;
   font-size: 12px;
   letter-spacing: 2px;
-  text-shadow: 0 0 10px #007cae;
   pointer-events: none;
 }
 
@@ -174,186 +162,97 @@ h1 {
   display: none;
   position: fixed;
   z-index: 3;
-  bottom: 20px;
+  bottom: 15px;
   left: 50%;
   transform: translateX(-50%);
-  width: max-content;
-  max-width: 90%;
   color: #b4d6e3;
-  background: rgba(0,8,15,.7);
-  border: 1px solid #22546b;
-  padding: 10px 15px;
+  background: rgba(0,8,15,.8);
+  padding: 10px;
   font-size: 10px;
-  text-align: center;
-  letter-spacing: 1px;
+  white-space: nowrap;
   pointer-events: none;
-}
-
-/* ANALÓGICO */
-
-#joystick {
-  display: none;
-  position: fixed;
-  z-index: 5;
-  left: 24px;
-  bottom: 35px;
-  width: 140px;
-  height: 140px;
-  border-radius: 50%;
-  border: 2px solid rgba(72,207,255,.55);
-  background: rgba(0,35,55,.42);
-  box-shadow: 0 0 22px rgba(0,125,180,.18), inset 0 0 18px rgba(0,125,180,.18);
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-#joystick::before,
-#joystick::after {
-  content: "";
-  position: absolute;
-  background: rgba(72,207,255,.14);
-  pointer-events: none;
-}
-
-#joystick::before {
-  width: 1px;
-  height: 100%;
-  left: 50%;
-  top: 0;
-}
-
-#joystick::after {
-  height: 1px;
-  width: 100%;
-  top: 50%;
-  left: 0;
-}
-
-#stick {
-  position: absolute;
-  width: 58px;
-  height: 58px;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  border: 2px solid #73ddff;
-  background: radial-gradient(circle at 35% 30%, #277eaa, #063149 75%);
-  box-shadow: 0 0 18px rgba(39,174,230,.5);
-  pointer-events: none;
-}
-
-/* BOTÕES DIRECIONAIS */
-
-#directionPad {
-  display: none;
-  position: fixed;
-  z-index: 7;
-  left: 20px;
-  bottom: 28px;
-  width: 156px;
-  height: 156px;
-  grid-template-columns: repeat(3, 1fr);
-  grid-template-rows: repeat(3, 1fr);
-  gap: 5px;
-  touch-action: none;
-  pointer-events: auto;
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-.direction-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #8ce5ff;
-  background: rgba(0,35,55,.85);
-  border: 1px solid #287c9d;
-  border-radius: 8px;
-  font-size: 23px;
-  touch-action: none;
-  pointer-events: auto;
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-.direction-button.pressed {
-  background: #08749a;
-  border-color: #8ce5ff;
-  box-shadow: 0 0 14px rgba(72,207,255,.4);
-}
-
-#upButton {
-  grid-column: 2;
-  grid-row: 1;
-}
-
-#leftButton {
-  grid-column: 1;
-  grid-row: 2;
-}
-
-#rightButton {
-  grid-column: 3;
-  grid-row: 2;
-}
-
-#downButton {
-  grid-column: 2;
-  grid-row: 3;
 }
 
 #backButton {
   display: none;
   position: fixed;
-  z-index: 9;
+  z-index: 8;
   top: 20px;
   right: 20px;
   padding: 12px 18px;
-  background: rgba(0,20,30,.85);
+  background: #07131c;
   border: 1px solid #48cfff;
   color: white;
 }
 
-@media (max-width: 600px) {
-  #overlay {
-    align-items: center;
-    padding: 9%;
-  }
+#joystick {
+  display: none;
+  position: fixed;
+  z-index: 6;
+  left: 20px;
+  bottom: 25px;
+  width: 135px;
+  height: 135px;
+  border-radius: 50%;
+  border: 2px solid #48cfff88;
+  background: #00233788;
+  touch-action: none;
+}
 
-  .subtitle {
-    margin-bottom: 30px;
-  }
+#stick {
+  position: absolute;
+  width: 55px;
+  height: 55px;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%,-50%);
+  border-radius: 50%;
+  background: #075477;
+  border: 2px solid #73ddff;
+  pointer-events: none;
+}
 
-  .menu button {
-    padding: 15px;
-  }
+#directionPad {
+  display: none;
+  position: fixed;
+  z-index: 7;
+  left: 15px;
+  bottom: 22px;
+  width: 145px;
+  height: 145px;
+  grid-template-columns: repeat(3,1fr);
+  grid-template-rows: repeat(3,1fr);
+  gap: 4px;
+  touch-action: none;
+}
 
-  #help {
-    bottom: 12px;
-    font-size: 9px;
-  }
+.direction-button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #8ce5ff;
+  background: #002337e8;
+  border: 1px solid #287c9d;
+  border-radius: 8px;
+  font-size: 23px;
+  touch-action: none;
+  user-select: none;
+}
 
-  #joystick {
-    width: 130px;
-    height: 130px;
-    left: 20px;
-    bottom: 25px;
-  }
+.direction-button.pressed {
+  background: #08749a;
+  border-color: #8ce5ff;
+}
 
-  #stick {
-    width: 54px;
-    height: 54px;
-  }
+#upButton { grid-column: 2; grid-row: 1; }
+#leftButton { grid-column: 1; grid-row: 2; }
+#rightButton { grid-column: 3; grid-row: 2; }
+#downButton { grid-column: 2; grid-row: 3; }
 
-  #directionPad {
-    width: 145px;
-    height: 145px;
-    left: 15px;
-    bottom: 22px;
-    gap: 4px;
-  }
+@media(max-width:600px) {
+  #overlay { padding: 9%; }
+  .subtitle { margin-bottom: 28px; }
+  .menu button { padding: 16px; }
 }
 </style>
 </head>
@@ -366,9 +265,9 @@ h1 {
     <h1>NOCTERIA</h1>
     <div class="subtitle">O COMPLEXO NÃO ESTÁ VAZIO</div>
 
-    <button onclick="startGame()">▶ &nbsp; JOGAR</button>
-    <button onclick="openPanel('settings')">⚙ &nbsp; CONFIGURAÇÕES</button>
-    <button onclick="openPanel('credits')">▣ &nbsp; CRÉDITOS</button>
+    <button id="playBtn" type="button">▶ JOGAR</button>
+    <button id="settingsBtn" type="button">⚙ CONFIGURAÇÕES</button>
+    <button id="creditsBtn" type="button">▣ CRÉDITOS</button>
 
     <div class="footer">DESENVOLVIDO POR AB GAMES</div>
   </div>
@@ -392,579 +291,543 @@ h1 {
   <div class="direction-button" id="downButton" data-key="s">▼</div>
 </div>
 
-<button id="backButton" onclick="backToMenu()">MENU</button>
+<button id="backButton">MENU</button>
 
+<!-- MENU INDEPENDENTE DO THREE.JS -->
+<script>
+(() => {
+  const overlay = document.getElementById("overlay");
+  const panel = document.getElementById("panel");
+  const panelContent = document.getElementById("panelContent");
+
+  let controlMode = "joystick";
+
+  try {
+    const saved = localStorage.getItem("nocteria_control_mode");
+    if (saved === "buttons" || saved === "joystick") {
+      controlMode = saved;
+    }
+  } catch(e) {}
+
+  function showPanel(type) {
+    panel.style.display = "flex";
+
+    if (type === "settings") {
+      panelContent.innerHTML = `
+        <h2>CONFIGURAÇÕES</h2>
+
+        <h3>CONTROLES</h3>
+
+        <button id="chooseJoystick" class="${controlMode === "joystick" ? "selected" : ""}">
+          ANALÓGICO VIRTUAL
+        </button>
+
+        <button id="chooseButtons" class="${controlMode === "buttons" ? "selected" : ""}">
+          BOTÕES DIRECIONAIS
+        </button>
+
+        <h3>QUALIDADE</h3>
+
+        <button id="qualityLow">BAIXA — CELULAR</button>
+        <button id="qualityMedium">MÉDIA</button>
+        <button id="qualityHigh">ALTA — PC</button>
+
+        <button id="closePanel">VOLTAR</button>
+      `;
+
+      document.getElementById("chooseJoystick").onclick = () => {
+        controlMode = "joystick";
+        saveControl();
+        showPanel("settings");
+        window.dispatchEvent(new Event("nocteria:controls"));
+      };
+
+      document.getElementById("chooseButtons").onclick = () => {
+        controlMode = "buttons";
+        saveControl();
+        showPanel("settings");
+        window.dispatchEvent(new Event("nocteria:controls"));
+      };
+
+      document.getElementById("qualityLow").onclick = () => {
+        window.dispatchEvent(new CustomEvent("nocteria:quality", {detail:"low"}));
+      };
+
+      document.getElementById("qualityMedium").onclick = () => {
+        window.dispatchEvent(new CustomEvent("nocteria:quality", {detail:"medium"}));
+      };
+
+      document.getElementById("qualityHigh").onclick = () => {
+        window.dispatchEvent(new CustomEvent("nocteria:quality", {detail:"high"}));
+      };
+
+      document.getElementById("closePanel").onclick = closePanel;
+    }
+
+    if (type === "credits") {
+      panelContent.innerHTML = `
+        <h2>CRÉDITOS</h2>
+        <p>NOCTERIA</p>
+        <p>Um projeto original AB GAMES.</p>
+        <p>Desenvolvimento: AB GAMES</p>
+        <p>Tecnologia: Three.js</p>
+        <button id="closePanel">VOLTAR</button>
+      `;
+
+      document.getElementById("closePanel").onclick = closePanel;
+    }
+  }
+
+  function saveControl() {
+    try {
+      localStorage.setItem("nocteria_control_mode", controlMode);
+    } catch(e) {}
+  }
+
+  function closePanel() {
+    panel.style.display = "none";
+  }
+
+  document.getElementById("playBtn").addEventListener("click", () => {
+    overlay.style.display = "none";
+    closePanel();
+    window.dispatchEvent(new Event("nocteria:start"));
+  });
+
+  document.getElementById("settingsBtn").addEventListener("click", () => {
+    showPanel("settings");
+  });
+
+  document.getElementById("creditsBtn").addEventListener("click", () => {
+    showPanel("credits");
+  });
+
+  document.getElementById("backButton").addEventListener("click", () => {
+    overlay.style.display = "flex";
+    closePanel();
+    window.dispatchEvent(new Event("nocteria:menu"));
+  });
+
+  window.addEventListener("nocteria:controls", () => {
+    window.nocteriaControlMode = controlMode;
+  });
+
+  window.nocteriaControlMode = controlMode;
+})();
+</script>
+
+<!-- MOTOR 3D -->
 <script type="module">
 import * as THREE from
 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
-let scene, camera, renderer, clock;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x030910);
+scene.fog = new THREE.FogExp2(0x07131d, 0.012);
 
-let quality = 'low';
+const camera = new THREE.PerspectiveCamera(
+  70, window.innerWidth/window.innerHeight, 0.1, 500
+);
+
+camera.position.set(0,2,20);
+
+const renderer = new THREE.WebGLRenderer({
+  antialias: false,
+  powerPreference: "high-performance"
+});
+
+renderer.setSize(window.innerWidth,window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,1));
+document.body.appendChild(renderer.domElement);
+
+const clock = new THREE.Clock();
+
 let playing = false;
-let controlMode = 'joystick';
-
-try {
-  const saved = localStorage.getItem('nocteria_control_mode');
-  if (saved === 'joystick' || saved === 'buttons') {
-    controlMode = saved;
-  }
-} catch (e) {}
-
-const keys = {};
-const activeButtonPointers = new Map();
-
 let yaw = 0;
 let pitch = 0;
+let mode = window.nocteriaControlMode || "joystick";
+let quality = "low";
+
+const keys = {};
+const activePointers = new Map();
 
 let joystickPointer = null;
 let lookPointer = null;
-
 let moveX = 0;
 let moveY = 0;
+let lastX = 0;
+let lastY = 0;
 
-let lastLookX = 0;
-let lastLookY = 0;
+const joystick = document.getElementById("joystick");
+const stick = document.getElementById("stick");
+const directionPad = document.getElementById("directionPad");
+const hud = document.getElementById("hud");
+const help = document.getElementById("help");
+const backButton = document.getElementById("backButton");
 
-const LOOK_SENSITIVITY = 0.007;
+scene.add(new THREE.HemisphereLight(0x42647c,0x080d12,1.2));
 
-const overlay = document.getElementById('overlay');
-const panel = document.getElementById('panel');
-const panelContent = document.getElementById('panelContent');
-const hud = document.getElementById('hud');
-const help = document.getElementById('help');
-const joystick = document.getElementById('joystick');
-const stick = document.getElementById('stick');
-const directionPad = document.getElementById('directionPad');
-const backButton = document.getElementById('backButton');
+const mainLight = new THREE.DirectionalLight(0x5aa4d0,1.4);
+mainLight.position.set(-30,50,20);
+scene.add(mainLight);
 
-init();
-animate();
+const blueLight = new THREE.PointLight(0x087db4,55,100);
+blueLight.position.set(10,12,-15);
+scene.add(blueLight);
 
-function init() {
-  scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x030910);
-  scene.fog = new THREE.FogExp2(0x07131d, 0.012);
+function makeMaterial(color) {
+  return new THREE.MeshStandardMaterial({
+    color,
+    roughness:0.8,
+    metalness:0.35
+  });
+}
 
-  camera = new THREE.PerspectiveCamera(
-    70,
-    window.innerWidth / window.innerHeight,
-    0.1,
-    500
+function box(x,y,z,sx,sy,sz,color) {
+  const mesh = new THREE.Mesh(
+    new THREE.BoxGeometry(sx,sy,sz),
+    makeMaterial(color)
   );
-
-  camera.position.set(0, 2, 20);
-
-  renderer = new THREE.WebGLRenderer({
-    antialias: false,
-    powerPreference: 'high-performance'
-  });
-
-  renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1));
-  renderer.shadowMap.enabled = false;
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-
-  document.body.appendChild(renderer.domElement);
-
-  clock = new THREE.Clock();
-
-  createLights();
-  createGround();
-  createFactory();
-  createPipes();
-  createTowers();
-  createLightsInDistance();
-
-  window.addEventListener('resize', resize);
-
-  window.addEventListener('keydown', e => {
-    keys[e.key.toLowerCase()] = true;
-  });
-
-  window.addEventListener('keyup', e => {
-    keys[e.key.toLowerCase()] = false;
-  });
-
-  window.addEventListener('blur', clearMovement);
-
-  setupJoystick();
-  setupDirectionalButtons();
-  setupLookControls();
-
-  updateControlUI();
+  mesh.position.set(x,y,z);
+  scene.add(mesh);
+  return mesh;
 }
 
-function clearMovement() {
-  moveX = 0;
-  moveY = 0;
-
-  for (const key in keys) {
-    keys[key] = false;
-  }
-
-  activeButtonPointers.clear();
-
-  document.querySelectorAll('.direction-button').forEach(button => {
-    button.classList.remove('pressed');
-  });
-
-  stick.style.transform = 'translate(-50%, -50%)';
+function cylinder(x,y,z,r,h,color) {
+  const mesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(r,r,h,12),
+    makeMaterial(color)
+  );
+  mesh.position.set(x,y,z);
+  scene.add(mesh);
+  return mesh;
 }
 
-function updateControlUI() {
+// CHÃO
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(400,400),
+  makeMaterial(0x101820)
+);
+ground.rotation.x = -Math.PI/2;
+scene.add(ground);
+
+// COMPLEXO INDUSTRIAL
+box(0,7,-35,48,14,24,0x17232c);
+box(0,14.2,-35,50,1,26,0x202e38);
+
+for(let x=-22;x<=22;x+=8) {
+  box(x,7,-22.5,1.2,14,1,0x35434d);
+}
+
+box(0,4,-21.7,9,8,.3,0x050c12);
+
+box(-37,6,-40,12,12,18,0x202c35);
+box(37,5,-38,12,10,20,0x202c35);
+
+for(let x=-45;x<=45;x+=15) {
+  box(x,8,-60,1.5,16,1.5,0x34434c);
+}
+
+cylinder(-27,19,-47,2.1,38,0x3b4851);
+cylinder(27,15,-55,2.5,30,0x303c45);
+
+for(let i=0;i<4;i++) {
+  const pipe=cylinder(0,10+i*2,-15-i*8,.55,100,0x53636d);
+  pipe.rotation.z=Math.PI/2;
+}
+
+for(let x=-20;x<=20;x+=10) {
+  cylinder(x,5,-15,.35,10,0x465963);
+}
+
+for(const x of [-65,65]) {
+  box(x,12,-45,2,24,2,0x384a55);
+  box(x,24,-45,15,1,15,0x293944);
+}
+
+for(let i=0;i<10;i++) {
+  const light=new THREE.PointLight(0x087db4,18,35);
+  light.position.set(
+    (Math.random()-.5)*120,
+    5+Math.random()*12,
+    -65-Math.random()*80
+  );
+  scene.add(light);
+}
+
+// CONTROLES
+
+function updateUI() {
+  mode = window.nocteriaControlMode || mode;
+
   joystick.style.display =
-    playing && controlMode === 'joystick' ? 'block' : 'none';
+    playing && mode==="joystick" ? "block" : "none";
 
   directionPad.style.display =
-    playing && controlMode === 'buttons' ? 'grid' : 'none';
+    playing && mode==="buttons" ? "grid" : "none";
 
-  help.textContent = controlMode === 'joystick'
-    ? 'ANALÓGICO: ANDAR • LADO DIREITO: OLHAR'
-    : 'BOTÕES: ANDAR • LADO DIREITO: OLHAR';
+  help.textContent = mode==="joystick"
+    ? "ANALÓGICO: ANDAR • LADO DIREITO: OLHAR"
+    : "BOTÕES: ANDAR • LADO DIREITO: OLHAR";
 }
 
-// ANALÓGICO
+function clearControls() {
+  moveX=0;
+  moveY=0;
+  joystickPointer=null;
+  lookPointer=null;
+  activePointers.clear();
 
-function setupJoystick() {
-  joystick.addEventListener('pointerdown', e => {
-    if (!playing || controlMode !== 'joystick' || joystickPointer !== null) return;
+  for(const k in keys) keys[k]=false;
+
+  document.querySelectorAll(".direction-button").forEach(b=>{
+    b.classList.remove("pressed");
+  });
+
+  stick.style.transform="translate(-50%,-50%)";
+}
+
+joystick.addEventListener("pointerdown",e=>{
+  if(!playing || mode!=="joystick" || joystickPointer!==null) return;
+
+  e.preventDefault();
+  joystickPointer=e.pointerId;
+  joystick.setPointerCapture(e.pointerId);
+  moveJoystick(e);
+});
+
+joystick.addEventListener("pointermove",e=>{
+  if(e.pointerId===joystickPointer) moveJoystick(e);
+});
+
+function releaseJoystick(e) {
+  if(e.pointerId!==joystickPointer) return;
+  joystickPointer=null;
+  moveX=0;
+  moveY=0;
+  stick.style.transform="translate(-50%,-50%)";
+}
+
+joystick.addEventListener("pointerup",releaseJoystick);
+joystick.addEventListener("pointercancel",releaseJoystick);
+joystick.addEventListener("lostpointercapture",releaseJoystick);
+
+function moveJoystick(e) {
+  const rect=joystick.getBoundingClientRect();
+  let dx=e.clientX-(rect.left+rect.width/2);
+  let dy=e.clientY-(rect.top+rect.height/2);
+
+  const max=rect.width/2-29;
+  const distance=Math.hypot(dx,dy);
+
+  if(distance>max) {
+    dx=dx/distance*max;
+    dy=dy/distance*max;
+  }
+
+  moveX=dx/max;
+  moveY=dy/max;
+
+  stick.style.transform=
+    `translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px))`;
+}
+
+// BOTÕES: CADA TOQUE TEM SEU PRÓPRIO IDENTIFICADOR
+document.querySelectorAll(".direction-button").forEach(button=>{
+  const key=button.dataset.key;
+
+  button.addEventListener("pointerdown",e=>{
+    if(!playing || mode!=="buttons") return;
 
     e.preventDefault();
     e.stopPropagation();
 
-    joystickPointer = e.pointerId;
+    activePointers.set(e.pointerId,{key,button});
+    keys[key]=true;
+    button.classList.add("pressed");
 
-    try {
-      joystick.setPointerCapture(e.pointerId);
-    } catch (error) {}
-
-    updateJoystick(e);
+    button.setPointerCapture(e.pointerId);
   });
 
-  joystick.addEventListener('pointermove', e => {
-    if (e.pointerId !== joystickPointer) return;
-    updateJoystick(e);
-  });
+  function release(e) {
+    const item=activePointers.get(e.pointerId);
+    if(!item) return;
 
-  function releaseJoystick(e) {
-    if (e.pointerId !== joystickPointer) return;
+    activePointers.delete(e.pointerId);
 
-    joystickPointer = null;
-    moveX = 0;
-    moveY = 0;
+    const stillHeld=[...activePointers.values()]
+      .some(v=>v.key===key);
 
-    stick.style.transform = 'translate(-50%, -50%)';
-  }
-
-  joystick.addEventListener('pointerup', releaseJoystick);
-  joystick.addEventListener('pointercancel', releaseJoystick);
-  joystick.addEventListener('lostpointercapture', releaseJoystick);
-}
-
-function updateJoystick(e) {
-  const rect = joystick.getBoundingClientRect();
-
-  const centerX = rect.left + rect.width / 2;
-  const centerY = rect.top + rect.height / 2;
-
-  let dx = e.clientX - centerX;
-  let dy = e.clientY - centerY;
-
-  const distance = Math.hypot(dx, dy);
-  const maxDistance = Math.min(rect.width, rect.height) / 2 - 29;
-
-  if (distance > maxDistance) {
-    dx = dx / distance * maxDistance;
-    dy = dy / distance * maxDistance;
-  }
-
-  moveX = dx / maxDistance;
-  moveY = dy / maxDistance;
-
-  stick.style.transform =
-    `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
-}
-
-// BOTÕES DIRECIONAIS
-
-function setupDirectionalButtons() {
-  const buttons = document.querySelectorAll('.direction-button');
-
-  buttons.forEach(button => {
-    const key = button.dataset.key;
-
-    button.addEventListener('pointerdown', e => {
-      if (!playing || controlMode !== 'buttons') return;
-
-      e.preventDefault();
-      e.stopPropagation();
-
-      activeButtonPointers.set(e.pointerId, { key, button });
-      keys[key] = true;
-
-      button.classList.add('pressed');
-
-      try {
-        button.setPointerCapture(e.pointerId);
-      } catch (error) {}
-    });
-
-    function releaseButton(e) {
-      const active = activeButtonPointers.get(e.pointerId);
-
-      if (!active || active.button !== button) return;
-
-      activeButtonPointers.delete(e.pointerId);
-
-      // Só libera a direção quando não há outro toque nela.
-      const stillPressed = [...activeButtonPointers.values()]
-        .some(item => item.key === key);
-
-      if (!stillPressed) {
-        keys[key] = false;
-        button.classList.remove('pressed');
-      }
+    if(!stillHeld) {
+      keys[key]=false;
+      button.classList.remove("pressed");
     }
-
-    button.addEventListener('pointerup', releaseButton);
-    button.addEventListener('pointercancel', releaseButton);
-    button.addEventListener('lostpointercapture', releaseButton);
-  });
-}
-
-// CÂMERA
-
-function setupLookControls() {
-  renderer.domElement.addEventListener('pointerdown', e => {
-    if (!playing || e.pointerType === 'mouse') return;
-
-    // O lado esquerdo fica reservado aos controles.
-    if (e.clientX < window.innerWidth * 0.48) return;
-
-    if (lookPointer !== null) return;
-
-    lookPointer = e.pointerId;
-    lastLookX = e.clientX;
-    lastLookY = e.clientY;
-
-    try {
-      renderer.domElement.setPointerCapture(e.pointerId);
-    } catch (error) {}
-  });
-
-  renderer.domElement.addEventListener('pointermove', e => {
-    if (!playing || e.pointerId !== lookPointer) return;
-
-    const dx = e.clientX - lastLookX;
-    const dy = e.clientY - lastLookY;
-
-    yaw -= dx * LOOK_SENSITIVITY;
-    pitch -= dy * LOOK_SENSITIVITY;
-
-    pitch = THREE.MathUtils.clamp(pitch, -1.2, 1.2);
-
-    lastLookX = e.clientX;
-    lastLookY = e.clientY;
-  });
-
-  function releaseLook(e) {
-    if (e.pointerId !== lookPointer) return;
-    lookPointer = null;
   }
 
-  renderer.domElement.addEventListener('pointerup', releaseLook);
-  renderer.domElement.addEventListener('pointercancel', releaseLook);
-  renderer.domElement.addEventListener('lostpointercapture', releaseLook);
+  button.addEventListener("pointerup",release);
+  button.addEventListener("pointercancel",release);
+  button.addEventListener("lostpointercapture",release);
+});
 
-  renderer.domElement.addEventListener('mousemove', e => {
-    if (!playing || e.buttons !== 1) return;
+// OLHAR
+renderer.domElement.addEventListener("pointerdown",e=>{
+  if(!playing || e.pointerType==="mouse") return;
+  if(e.clientX<window.innerWidth*.48) return;
+  if(lookPointer!==null) return;
 
-    yaw -= e.movementX * 0.003;
-    pitch -= e.movementY * 0.003;
+  lookPointer=e.pointerId;
+  lastX=e.clientX;
+  lastY=e.clientY;
 
-    pitch = THREE.MathUtils.clamp(pitch, -1.2, 1.2);
-  });
+  renderer.domElement.setPointerCapture(e.pointerId);
+});
+
+renderer.domElement.addEventListener("pointermove",e=>{
+  if(e.pointerId!==lookPointer) return;
+
+  yaw-=(e.clientX-lastX)*.007;
+  pitch-=(e.clientY-lastY)*.007;
+
+  pitch=THREE.MathUtils.clamp(pitch,-1.2,1.2);
+
+  lastX=e.clientX;
+  lastY=e.clientY;
+});
+
+function releaseLook(e) {
+  if(e.pointerId===lookPointer) lookPointer=null;
 }
 
-function material(color, metalness = 0.5, roughness = 0.7) {
-  return new THREE.MeshStandardMaterial({
-    color,
-    metalness,
-    roughness
-  });
-}
+renderer.domElement.addEventListener("pointerup",releaseLook);
+renderer.domElement.addEventListener("pointercancel",releaseLook);
+renderer.domElement.addEventListener("lostpointercapture",releaseLook);
 
-function addBox(x, y, z, sx, sy, sz, color, rotY = 0) {
-  const mesh = new THREE.Mesh(
-    new THREE.BoxGeometry(sx, sy, sz),
-    material(color)
-  );
+// TECLADO
+window.addEventListener("keydown",e=>{
+  keys[e.key.toLowerCase()]=true;
+});
 
-  mesh.position.set(x, y, z);
-  mesh.rotation.y = rotY;
-  scene.add(mesh);
+window.addEventListener("keyup",e=>{
+  keys[e.key.toLowerCase()]=false;
+});
 
-  return mesh;
-}
+window.addEventListener("blur",clearControls);
 
-function addCylinder(x, y, z, radius, height, color) {
-  const mesh = new THREE.Mesh(
-    new THREE.CylinderGeometry(radius, radius, height, 12),
-    material(color)
-  );
+// EVENTOS DO MENU
+window.addEventListener("nocteria:start",()=>{
+  playing=true;
+  camera.position.set(0,2,20);
+  yaw=0;
+  pitch=0;
 
-  mesh.position.set(x, y, z);
-  scene.add(mesh);
+  hud.style.display="block";
+  help.style.display="block";
+  backButton.style.display="block";
 
-  return mesh;
-}
+  clearControls();
+  updateUI();
+});
 
-function createLights() {
-  const ambient = new THREE.HemisphereLight(
-    0x42647c,
-    0x080d12,
-    1.1
-  );
-  scene.add(ambient);
+window.addEventListener("nocteria:menu",()=>{
+  playing=false;
 
-  const moon = new THREE.DirectionalLight(0x5aa4d0, 1.5);
-  moon.position.set(-30, 50, 20);
-  scene.add(moon);
+  hud.style.display="none";
+  help.style.display="none";
+  backButton.style.display="none";
 
-  const blue = new THREE.PointLight(0x087db4, 55, 100);
-  blue.position.set(10, 12, -15);
-  scene.add(blue);
-}
+  camera.position.set(0,2,20);
+  yaw=0;
+  pitch=0;
 
-function createGround() {
-  const ground = new THREE.Mesh(
-    new THREE.PlaneGeometry(400, 400),
-    material(0x101820, 0.2, 0.95)
-  );
+  clearControls();
+  updateUI();
+});
 
-  ground.rotation.x = -Math.PI / 2;
-  ground.position.y = 0;
-  scene.add(ground);
+window.addEventListener("nocteria:controls",()=>{
+  clearControls();
+  updateUI();
+});
 
-  for (let i = -30; i <= 30; i += 5) {
-    addBox(i, 0.03, -15, 0.12, 0.05, 100, 0x26323a);
-  }
-}
+window.addEventListener("nocteria:quality",e=>{
+  quality=e.detail;
 
-function createFactory() {
-  addBox(0, 7, -35, 48, 14, 24, 0x17232c);
-  addBox(0, 14.2, -35, 50, 1, 26, 0x202e38);
-
-  for (let x = -22; x <= 22; x += 8) {
-    addBox(x, 7, -22.5, 1.2, 14, 1, 0x35434d);
-  }
-
-  for (let x = -17; x <= 17; x += 8) {
-    addBox(x, 9, -21.8, 4, 3, 0.2, 0x06111a);
-  }
-
-  addBox(0, 4, -21.7, 9, 8, 0.3, 0x050c12);
-
-  addBox(-37, 6, -40, 12, 12, 18, 0x202c35);
-  addBox(37, 5, -38, 12, 10, 20, 0x202c35);
-
-  for (let x = -45; x <= 45; x += 15) {
-    addBox(x, 8, -60, 1.5, 16, 1.5, 0x34434c);
-  }
-
-  addCylinder(-27, 19, -47, 2.1, 38, 0x3b4851);
-  addCylinder(-27, 39, -47, 2.5, 2, 0x202c34);
-
-  addCylinder(27, 15, -55, 2.5, 30, 0x303c45);
-  addCylinder(27, 31, -55, 3, 2, 0x202a32);
-
-  addCylinder(-52, 5, -27, 5, 10, 0x273944);
-  addCylinder(52, 5, -30, 5, 10, 0x273944);
-
-  addBox(-35, 8, -18, 15, 0.7, 2, 0x53616a);
-  addBox(35, 7, -20, 15, 0.7, 2, 0x53616a);
-}
-
-function createPipes() {
-  for (let i = 0; i < 4; i++) {
-    const pipe = addCylinder(
-      0, 10 + i * 2, -15 - i * 8,
-      0.55, 100, 0x53636d
-    );
-
-    pipe.rotation.z = Math.PI / 2;
-  }
-
-  for (let x = -20; x <= 20; x += 10) {
-    addCylinder(x, 5, -15, 0.35, 10, 0x465963);
-  }
-
-  for (let z = -15; z >= -60; z -= 10) {
-    addBox(0, 17, z, 95, 0.7, 0.7, 0x394a54);
-  }
-}
-
-function createTowers() {
-  for (const x of [-65, 65]) {
-    addBox(x, 12, -45, 2, 24, 2, 0x384a55);
-    addBox(x, 24, -45, 15, 1, 15, 0x293944);
-    addBox(x, 3, -45, 14, 1, 14, 0x263640);
-  }
-
-  for (const z of [-90, -115]) {
-    addBox(-35, 13, z, 3, 26, 3, 0x293943);
-    addBox(35, 16, z, 3, 32, 3, 0x293943);
-  }
-}
-
-function createLightsInDistance() {
-  const colors = [0x087db4, 0x0b527b, 0x17658a];
-
-  for (let i = 0; i < 12; i++) {
-    const light = new THREE.PointLight(
-      colors[i % colors.length],
-      18,
-      35
-    );
-
-    light.position.set(
-      (Math.random() - 0.5) * 120,
-      5 + Math.random() * 12,
-      -65 - Math.random() * 80
-    );
-
-    scene.add(light);
-  }
-}
-
-// CONFIGURAÇÕES
-
-function openPanel(type) {
-  panel.style.display = 'flex';
-
-  if (type === 'settings') {
-    panelContent.innerHTML = `
-      <h2>CONFIGURAÇÕES</h2>
-
-      <h3>QUALIDADE GRÁFICA</h3>
-
-      <button onclick="setQuality('low')">
-        BAIXA — CELULAR
-      </button>
-
-      <button onclick="setQuality('medium')">
-        MÉDIA — RECOMENDADA
-      </button>
-
-      <button onclick="setQuality('high')">
-        ALTA — PC
-      </button>
-
-      <h3>TIPO DE CONTROLE</h3>
-
-      <button id="joystickOption"
-        class="${controlMode === 'joystick' ? 'selected' : ''}"
-        onclick="setControlMode('joystick')">
-        ${controlMode === 'joystick' ? '✓ ' : ''}ANALÓGICO VIRTUAL
-      </button>
-
-      <p class="option-description">
-        Joystick fixo no canto inferior esquerdo.
-      </p>
-
-      <button id="buttonsOption"
-        class="${controlMode === 'buttons' ? 'selected' : ''}"
-        onclick="setControlMode('buttons')">
-        ${controlMode === 'buttons' ? '✓ ' : ''}BOTÕES DIRECIONAIS
-      </button>
-
-      <p class="option-description">
-        Quatro botões para controlar a movimentação.
-      </p>
-
-      <button onclick="closePanel()">VOLTAR</button>
-    `;
-  }
-
-  if (type === 'credits') {
-    panelContent.innerHTML = `
-      <h2>CRÉDITOS</h2>
-      <p>NOCTERIA</p>
-      <p>Um projeto original AB GAMES.</p>
-      <p>Desenvolvimento: AB GAMES</p>
-      <p>Tecnologia: Three.js</p>
-      <button onclick="closePanel()">VOLTAR</button>
-    `;
-  }
-}
-
-function closePanel() {
-  panel.style.display = 'none';
-}
-
-function setQuality(level) {
-  quality = level;
-
-  const pixelRatio = {
-    low: 0.8,
-    medium: 1.2,
-    high: 1.7
+  const ratios={
+    low:.8,
+    medium:1.2,
+    high:1.7
   };
 
   renderer.setPixelRatio(
-    Math.min(window.devicePixelRatio, pixelRatio[level])
+    Math.min(window.devicePixelRatio,ratios[quality])
   );
 
-  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setSize(window.innerWidth,window.innerHeight);
+});
 
-  openPanel('settings');
+// MOVIMENTO
+function animate() {
+  requestAnimationFrame(animate);
+
+  const delta=Math.min(clock.getDelta(),.05);
+  const time=clock.elapsedTime;
+
+  if(!playing) {
+    camera.position.x=Math.sin(time*.12)*3;
+    camera.position.y=2.5+Math.sin(time*.3)*.3;
+    camera.lookAt(0,8,-30);
+  } else {
+    camera.rotation.order="YXZ";
+    camera.rotation.y=yaw;
+    camera.rotation.x=pitch;
+
+    const speed=9*delta;
+
+    const forward=new THREE.Vector3(
+      -Math.sin(yaw),0,-Math.cos(yaw)
+    );
+
+    const right=new THREE.Vector3(
+      Math.cos(yaw),0,-Math.sin(yaw)
+    );
+
+    const keyboardX=(keys.d?1:0)-(keys.a?1:0);
+    const keyboardY=(keys.s?1:0)-(keys.w?1:0);
+
+    let horizontal=THREE.MathUtils.clamp(
+      moveX+keyboardX,-1,1
+    );
+
+    let vertical=THREE.MathUtils.clamp(
+      moveY+keyboardY,-1,1
+    );
+
+    const length=Math.hypot(horizontal,vertical);
+    const factor=length>1?1/length:1;
+
+    camera.position.addScaledVector(
+      right,horizontal*factor*speed
+    );
+
+    camera.position.addScaledVector(
+      forward,-vertical*factor*speed
+    );
+
+    camera.position.y=2;
+  }
+
+  renderer.render(scene,camera);
 }
 
-function setControlMode(mode) {
-  if (mode !== 'joystick' && mode !== 'buttons') return;
+animate();
 
-  controlMode = mode;
+window.addEventListener("resize",()=>{
+  camera.aspect=window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth,window.innerHeight);
+});
 
-  try {
-    localStorage.setItem('nocteria_control_mode', mode);
-  } catch (e) {}
+updateUI();
 
-  clearMovement();
-  joystickPointer = null;
-  lookPointer = null;
-
-  updateControlUI();
-  openPanel('settings');
-}
-
-function startGame() {
-  playing = true;
-
-  overlay.style.display = 'none';
-  panel.style.display = 'none';
-
-  hud.style.display = 'block';
-  help.style.display = 'block';
-  backButton.style.display = 'block';
-
-  clearMovement();
-
-  joystickPointer = null;
-  lookPointer = null;
-
-  updateControlUI();
-
-  camera.position.set(0, 2, 20);
-  yaw = 0;
-  pitch = 0;
-}
-
-function backToMenu() {
-  playing = false;
-
-  overlay.style.display = 'flex';
-
-  hud.style.display = 'none';
-  help.style.display = 'none';
-  bac
+</script>
+</body>
+</html>
